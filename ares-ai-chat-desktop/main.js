@@ -8,12 +8,18 @@ const { d64 } = require('./ares-crypto');
 const ROOM_CACHE_TTL_MS = 30_000;
 const roomDirectoryCache = new Map();
 
+const appIconPng = path.join(__dirname, 'assets', 'ares-logo.png');
+const appIcon = process.platform === 'win32'
+  ? path.join(__dirname, 'assets', 'ares-logo.ico')
+  : appIconPng;
+
 function createWindow() {
   const win = new BrowserWindow({
     width: 780,
     height: 680,
     resizable: true,
     autoHideMenuBar: true,
+    icon: appIcon,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -235,6 +241,10 @@ ipcMain.handle('load-snodes-file', async () => {
 });
 
 app.whenReady().then(() => {
+  if (process.platform === 'darwin' && app.dock) {
+    app.dock.setIcon(appIconPng);
+  }
+
   createWindow();
 
   app.on('activate', () => {
